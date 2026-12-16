@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Full body Fitness Park</title>
+<meta name="claude:search" content="Une appli de séance de musculation full body pour le téléphone : neuf exercices à cocher série par série, un minuteur de repos qui se lance tout seul, les charges à noter et celles de la dernière fois. Bandeau violet avec un grand disque de fonte marqué F. Carnet d'entraînement, suivi de séance en salle, workout tracker.">
+<meta name="apple-mobile-web-app-title" content="Full body">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#F5F1F7,#141019);--card:light-dark(#FFFFFF,#1F1A27);--ink:light-dark(#1D1626,#F2EDF6);
+  --mut:light-dark(#625A6E,#A99FB6);--line:light-dark(#E3DCE9,#352D40);--tint:light-dark(#EFE6F4,#2A2134);
+  --vio:light-dark(#7A3E9D,#3E2050);--set:light-dark(#7A3E9D,#B27AD4);--onset:light-dark(#FFFFFF,#1D1626);
+  --plate:light-dark(#9558BA,#5C3278);--rim:light-dark(#5C2B79,#251230);--shade:light-dark(#62307F,#2A1539);
+  --yel:#F0B81F;--ok:light-dark(#176A3B,#62C690);--warn:light-dark(#7D5800,#F0BE2E);--bad:light-dark(#B3261F,#F2746D);
+  --fd:"Archivo","Arial Narrow",Arial,sans-serif;--fb:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--fb);overflow-x:clip;-webkit-font-smoothing:antialiased;padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.top :focus-visible{outline-color:#fff}
+
+/* Bandeau */
+.top{position:relative;overflow:hidden;isolation:isolate;background:var(--vio);color:#fff;
+  padding:max(24px,calc(env(safe-area-inset-top,0px) + 14px)) max(18px,env(safe-area-inset-right,0px)) 24px max(18px,env(safe-area-inset-left,0px))}
+.disc{position:absolute;z-index:-1;right:-80px;top:50%;width:min(320px,72vw);translate:0 -50%;pointer-events:none}
+.in{display:grid;gap:12px;max-width:640px;margin-inline:auto}
+.kick{margin:0;font-weight:600;font-size:15px}
+h1{font-family:var(--fd);font-stretch:75%;font-weight:800;font-size:52px;line-height:.95;margin:0}
+.sub{margin:-4px 0 0;font-family:var(--fd);font-stretch:87.5%;font-weight:600;font-size:22px;line-height:1.1}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{appearance:none;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid rgb(255 255 255 / .7);background:var(--vio);color:#fff;font-weight:700;cursor:pointer}
+.seg button[aria-pressed=true]{background:#fff;color:#3B1A50;border-color:#fff}
+.sw{display:inline-flex;align-items:center;gap:12px;min-height:44px;font-weight:600;cursor:pointer;justify-self:start}
+.sw input{appearance:none;margin:0;width:50px;height:30px;border-radius:999px;background:rgb(255 255 255 / .28);position:relative;cursor:pointer;flex:none}
+.sw input::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+.sw input:checked{background:var(--yel)}
+.sw input:checked::after{left:23px}
+.lnote{margin:-6px 0 0;font-size:15px;max-width:30rem;background:var(--rim);border-radius:10px;padding:8px 12px}
+.prog{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;max-width:30rem}
+.bar{height:10px;border-radius:5px;background:rgb(255 255 255 / .25);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--yel);border-radius:5px;transition:width .2s}
+.prog span{font-weight:700;font-variant-numeric:tabular-nums}
+
+/* Contenu */
+main{max-width:640px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));display:grid;gap:18px}
+h2{font-family:var(--fd);font-stretch:87.5%;font-weight:800;font-size:26px;line-height:1.05;margin:0}
+h3{font-family:var(--fd);font-stretch:87.5%;font-weight:700;font-size:21px;line-height:1.1;margin:0}
+p{margin:0}
+.mut{color:var(--mut)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:10px}
+.first{background:var(--tint);border-color:transparent;font-size:15px}
+.chk{display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer}
+.chk input{width:24px;height:24px;margin:0;accent-color:var(--set);flex:none}
+.chk input:checked + span{color:var(--mut);text-decoration:line-through}
+ol.ex{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.ex > li{scroll-margin-top:12px}
+.ex > li.done{border-color:var(--set)}
+.hd{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.tag{font-size:13px;font-weight:700;color:var(--set);background:var(--tint);border-radius:999px;padding:2px 10px}
+.rx{justify-self:start;font-weight:700;font-variant-numeric:tabular-nums;background:var(--ink);color:var(--bg);border-radius:9px;padding:4px 12px}
+.sets{display:flex;flex-wrap:wrap;gap:10px}
+.set{appearance:none;width:52px;height:52px;border-radius:50%;border:2px solid var(--line);background:var(--bg);font-weight:700;font-size:18px;cursor:pointer;display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.set[aria-pressed=true]{background:var(--set);border-color:var(--set);color:var(--onset)}
+.set svg{width:24px;height:24px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+label.f{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mut)}
+input.t,textarea{font-size:16px;font-weight:500;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-height:44px}
+textarea{min-height:76px;resize:vertical}
+.last{font-size:14px;color:var(--mut)}
+details summary{min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--set);cursor:pointer;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;rotate:45deg;margin:0 0 4px 10px;transition:rotate .15s}
+details[open] summary::after{rotate:225deg;margin-bottom:-4px}
+.cues{display:grid;gap:8px;font-size:15px;padding-bottom:4px}
+.si{background:color-mix(in srgb,var(--warn) 14%,transparent);border-radius:10px;padding:8px 12px}
+.why b,.si b{font-weight:700}
+.scale{display:flex;flex-wrap:wrap;gap:6px}
+.scale button{appearance:none;min-width:44px;height:44px;padding:0 10px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-weight:700;cursor:pointer;font-variant-numeric:tabular-nums}
+.scale button[aria-pressed=true]{background:var(--set);border-color:var(--set);color:var(--onset)}
+#sacro button[aria-pressed=true].w{background:var(--warn);border-color:var(--warn);color:var(--bg)}
+#sacro button[aria-pressed=true].b{background:var(--bad);border-color:var(--bad);color:var(--bg)}
+.btn{appearance:none;border:0;min-height:52px;border-radius:14px;background:var(--set);color:var(--onset);font-family:var(--fd);font-stretch:87.5%;font-weight:800;font-size:19px;cursor:pointer;padding:0 20px}
+.btn:disabled{opacity:.5}
+.link{appearance:none;border:0;background:none;min-height:44px;padding:0;color:var(--mut);text-decoration:underline;cursor:pointer;justify-self:start}
+.link.dz{color:var(--bad)}
+.msg{min-height:1.5em;font-weight:600}
+.h{display:grid;gap:6px;padding-block:12px;border-top:1px solid var(--line)}
+.h:first-child{border-top:0;padding-top:0}
+.h ul{margin:0;padding-left:1.1em;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;background:var(--tint)}
+.chip.ok{color:var(--ok)}.chip.w{color:var(--warn)}.chip.b{color:var(--bad)}
+footer{max-width:640px;margin:8px auto 0;padding:0 16px;font-size:15px;color:var(--mut)}
+footer a{color:inherit;font-weight:600}
+
+/* Minuteur de repos */
+.timer{position:fixed;z-index:5;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));
+  max-width:616px;margin-inline:auto;background:var(--ink);color:var(--bg);border-radius:18px;padding:12px 12px 12px 18px;overflow:hidden;
+  display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;box-shadow:0 10px 30px rgb(0 0 0 / .28)}
+.timer[hidden]{display:none}
+.timer .tb{position:absolute;left:0;top:0;right:0;height:5px;background:rgb(128 128 128 / .35)}
+.timer .tb i{display:block;height:100%;width:0;background:var(--yel)}
+.timer .tl{display:block;font-size:14px;font-weight:600;opacity:.85}
+.timer b{display:block;font-family:var(--fd);font-stretch:87.5%;font-weight:800;font-size:34px;line-height:1;font-variant-numeric:tabular-nums}
+.timer button{appearance:none;min-height:44px;padding:0 14px;border-radius:12px;border:1.5px solid currentColor;background:transparent;color:inherit;font-weight:700;cursor:pointer}
+.timer.end{background:var(--yel);color:#1D1626}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <svg class="disc" viewBox="0 0 220 220" aria-hidden="true">
+    <defs>
+      <radialGradient id="hub" cx="38%" cy="34%" r="72%"><stop offset="0" stop-color="#F6F3F8"/><stop offset="1" stop-color="#8C8496"/></radialGradient>
+      <linearGradient id="lit" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".26"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    </defs>
+    <circle cx="122" cy="122" r="96" fill="var(--shade)"/>
+    <circle cx="108" cy="108" r="98" fill="var(--rim)"/>
+    <circle cx="108" cy="108" r="90" fill="var(--plate)"/>
+    <circle cx="108" cy="108" r="90" fill="url(#lit)"/>
+    <circle cx="108" cy="108" r="64" fill="none" stroke="var(--rim)" stroke-width="3"/>
+    <circle cx="108" cy="108" r="36" fill="var(--rim)"/>
+    <circle cx="108" cy="108" r="29" fill="url(#hub)"/>
+    <circle cx="108" cy="108" r="13" fill="var(--rim)"/>
+    <text x="108" y="61" text-anchor="middle" dominant-baseline="middle" fill="#fff" fill-opacity=".92" font-family="Archivo,Arial Narrow,sans-serif" font-weight="800" font-size="34">F</text>
+  </svg>
+  <div class="in">
+    <p class="kick" id="kick">Séance F · 60 min</p>
+    <div><h1>Full body</h1><p class="sub">Fitness Park</p></div>
+    <div class="seg" id="blocs" role="group" aria-label="Bloc du programme"></div>
+    <label class="sw" for="light"><input type="checkbox" id="light"><span>Version allégée</span></label>
+    <p class="lnote" id="lnote" hidden>Un tiers de séries en moins, charges baissées d'environ 10 %, RIR 4, aucune série à l'échec. Pour la semaine allégée et les 48 h avant une prestation.</p>
+    <div class="prog"><div class="bar" role="img" id="barw" aria-label="Séries faites"><i id="bar"></i></div><span id="count">0 / 27</span></div>
+  </div>
+</header>
+
+<main>
+  <div class="box first" id="first">
+    <p><b>Première fois dans cette salle.</b> La Smith et les machines ne pèsent pas comme chez toi : pars un cran plus léger, puis note tes charges. Elles s'afficheront sous chaque exercice la prochaine fois.</p>
+  </div>
+
+  <section class="box">
+    <h2>Échauffement</h2>
+    <div id="warm"></div>
+  </section>
+
+  <ol class="ex" id="exos"></ol>
+
+  <section class="box" id="end">
+    <h2>Fin de séance</h2>
+    <p class="f mut" style="font-size:15px">Sacro-iliaque pendant ou après, de 0 à 10. De 0 à 2, tu continues ; de 3 à 4, baisse la charge ou l'amplitude ; à 5 et plus, arrête l'exercice.</p>
+    <div class="scale" id="sacro" role="group" aria-label="Douleur sacro-iliaque de 0 à 10"></div>
+    <p class="f mut" style="font-size:15px">Énergie</p>
+    <div class="scale" id="energie" role="group" aria-label="Énergie de 1 à 5"></div>
+    <label class="f" for="note">Note<textarea id="note" placeholder="Une machine différente, une sensation, une prestation la veille…"></textarea></label>
+    <button class="btn" type="button" id="save">Enregistrer la séance</button>
+    <p class="msg" id="msg" role="status"></p>
+    <button class="link" type="button" id="reset">Recommencer à zéro</button>
+  </section>
+
+  <section class="box">
+    <h2>Séances précédentes</h2>
+    <div id="hist"><p class="mut">Chargement de l'historique…</p></div>
+  </section>
+</main>
+
+<footer><p>Le programme complet, le calendrier et les règles : <a href="https://claude.ai/artifact/M9DaYuNhyEHp988wrjKRXq">Prépa Tournage</a>.</p></footer>
+
+<div class="timer" id="timer" hidden role="timer" aria-live="polite">
+  <div class="tb"><i id="tfill"></i></div>
+  <div><span class="tl" id="tl">Repos</span><b id="tt">1:30</b></div>
+  <button type="button" id="tplus">+15 s</button>
+  <button type="button" id="tskip">Passer</button>
+</div>
+
+<script>
+{
+const START = new Date(2026, 10, 16);
+const BLOCS = ["Base", "Force", "Endurance"];
+const WARM = ["Vélo, rameur ou elliptique · 5 min, facile", "Pont fessier au sol · 2×12, 2 s en haut", "Gainage latéral sur le genou + ouverture · 8 par côté", "Rotation externe à la poulie, léger · 15 par bras"];
+const EX = [
+ {id:"f_squat",nom:"Squat à la Smith",rx:["3×8 · RIR 2-3","4×6 · RIR 1-2","3×10 · RIR 2"],rest:[150,180,90],mat:"Smith · pieds un peu devant la barre",cue:"Pieds un peu devant, buste droit ; descends en contrôle et remonte en poussant dans tout le pied.",why:"Te relever du sol avec le boîtier, des dizaines de fois par jour.",si:"Pieds largeur de bassin, les deux pieds chargés pareil ; arrête la descente avant que le bassin ne bascule."},
+ {id:"f_ht",nom:"Hip thrust",rx:["3×10-12 · pause 1 s en haut","4×8","3×15 · pause 2 s en haut"],rest:[90,90,75],mat:"Machine à hip thrust si la salle en a une ; sinon Smith, banc et mousse sur la barre, comme à la maison",cue:"Épaules calées, menton rentré, côtes basses ; ce sont les fessiers qui verrouillent en haut, pas les lombaires.",why:"Le passage fessiers de la séance : des fessiers forts portent et relèvent à la place du bas du dos.",si:"Symétrique : bon pour le bassin. Si la machine te fait basculer le bassin, reviens à la Smith."},
+ {id:"f_legcurl",nom:"Leg curl assis à la machine",rx:["3×10-12 · descente 3 s","3×8-10","3×12-15"],rest:[75,90,60],mat:"Machine à leg curl assise (ou allongée)",cue:"Genoux dans l'axe de la machine, cuisses tenues par le rouleau ; tu plies jusqu'au bout et tu remontes en 3 s.",why:"Les ischios protègent le genou et le bas du dos. Profites-en : à la maison, tu n'as pas cette machine.",si:"Bassin collé au dossier : il ne décolle pas quand tu plies."},
+ {id:"f_tirage",nom:"Tirage vertical, prise neutre",rx:["3×10-12","4×8","3×12-15"],rest:[75,90,60],mat:"Machine de tirage ou poulie haute · poignée neutre",cue:"Les omoplates descendent d'abord, puis tu tires vers le haut de la poitrine, jamais derrière la nuque.",why:"Le grand dorsal porte le sac et stabilise les bras qui tiennent la caméra."},
+ {id:"f_epaules",nom:"Développé épaules assise",rx:["3×8-10","4×6-8","3×10-12"],rest:[75,90,60],mat:"Haltères · banc presque droit (ou Smith, comme à la maison)",cue:"Dos contre le banc, côtes basses, coudes un peu devant le buste ; tu montes sans cambrer.",why:"Tenir la caméra au-dessus de la foule."},
+ {id:"f_face",nom:"Face pull à la corde",rx:"3×15",rest:[60,60,60],metier:true,mat:"Poulie haute · corde",cue:"Tire vers le front, coudes hauts, finis mains ouvertes vers l'arrière.",why:"Arrière d'épaule et coiffe : contre les épaules enroulées par la caméra et l'ordinateur."},
+ {id:"f_fermier",nom:"Marche du fermier",rx:["3×30 m ou 40 s","4×30 m ou 40 s, plus lourd","3×60 s"],rest:[90,90,75],metier:true,mat:"Deux haltères lourds · la paire la plus lourde que tu portes 40 s, épaules basses",cue:"Épaules basses, côtes basses, petits pas réguliers. Marche dans une allée libre de la zone haltères ; sans la place, tiens sur place en passant d'un pied sur l'autre.",why:"Porter valises et sacs : grip, trapèzes, tronc. Ici, les haltères sont enfin assez lourds pour marcher avec.",si:"Symétrique : le bassin reste stable. Prends et pose les haltères genoux pliés, dos neutre."},
+ {id:"f_gimbal",nom:"Tenue caméra",rx:["3×45 s · 2 à 2,5 kg","3×60 s · 3 à 3,5 kg","4×60 s · 2 à 2,5 kg"],rest:[60,60,60],metier:true,mat:"Haltère de 2 à 2,5 kg (bloc Force : 3 à 3,5 kg)",cue:"Une main de chaque côté de l'haltère, coudes à 90°, à hauteur de poitrine. Omoplates basses, respiration calme.",why:"Ta position de tournage : la R6 V avec le 24-105 f/2.8 et le micro, environ 2,1 kg."},
+ {id:"f_pallof",nom:"Pallof press",rx:"3×10 /côté · tenue 5 s",rest:[45,45,45],metier:true,mat:"Poulie à hauteur de poitrine",cue:"Bras tendus devant toi : le câble veut te faire tourner, tu ne bouges pas.",why:"Un tronc qui ne vrille pas quand tu suis l'action caméra en main."}
+];
+const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const iso = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+const parseIso = s => { const [y, m, d] = String(s).split("-").map(Number); return new Date(y, (m || 1) - 1, d || 1); };
+const fmtLong = d => d.toLocaleDateString("fr-FR", {weekday:"long", day:"numeric", month:"long"});
+const fmtShort = d => d.toLocaleDateString("fr-FR", {day:"numeric", month:"short"}).replace(".", "");
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const mmss = n => Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0");
+const kg = c => c && /^[\d.,\s]+$/.test(c) ? c + " kg" : c;
+
+const today = new Date(); today.setHours(0, 0, 0, 0);
+const TODAY = iso(today);
+const wk = Math.floor(Math.round((today - START) / 864e5) / 7);
+const DEF_BLOC = wk < 6 ? 0 : wk < 9 ? 1 : 2;
+const DEF_LIGHT = wk === 4 || wk === 12;
+const KEY = "fbfp-v1";
+const fresh = () => ({date:TODAY, bloc:DEF_BLOC, light:DEF_LIGHT, ticks:{}, charge:{}, reps:{}, warm:[], sacro:null, energie:null, note:"", saved:false});
+const busy = s => Object.values(s.ticks || {}).some(a => (a || []).some(Boolean)) || Object.values(s.charge || {}).some(Boolean);
+
+let S = fresh();
+let db = null, hist = [], lastBy = {}, histLoaded = false, resetArmed = false;
+
+function persist(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+function rxOf(e){ return Array.isArray(e.rx) ? e.rx[S.bloc] : e.rx; }
+function parts(e){
+  const m = /^(\d+)×(.*)$/.exec(rxOf(e));
+  const n = m ? Number(m[1]) : 3, rest = m ? m[2] : rxOf(e);
+  return {n: S.light ? Math.max(1, Math.round(n * 2 / 3)) : n, rest};
+}
+function ticks(e){ const n = parts(e).n, a = (S.ticks[e.id] || []).slice(0, n); while (a.length < n) a.push(false); return a; }
+
+/* ---------- Bandeau ---------- */
+function renderHead(){
+  const d = parseIso(S.date);
+  $("#kick").textContent = (S.date === TODAY ? cap(fmtLong(d)) : "Commencée " + fmtLong(d)) + " · séance F · 60 min";
+  $("#blocs").innerHTML = BLOCS.map((b, i) => '<button type="button" data-b="' + i + '" aria-pressed="' + (i === S.bloc) + '">' + b + '</button>').join("");
+  $("#light").checked = !!S.light;
+  $("#lnote").hidden = !S.light;
+}
+function renderProgress(){
+  let done = 0, tot = 0;
+  EX.forEach(e => { const t = ticks(e); tot += t.length; done += t.filter(Boolean).length; });
+  $("#bar").style.width = (tot ? done / tot * 100 : 0) + "%";
+  $("#count").textContent = done + " / " + tot + " séries";
+  $("#barw").setAttribute("aria-label", done + " séries faites sur " + tot);
+  return done === tot && tot > 0;
+}
+
+/* ---------- Échauffement ---------- */
+function renderWarm(){
+  $("#warm").innerHTML = WARM.map((w, i) => '<label class="chk" for="w' + i + '"><input type="checkbox" id="w' + i + '"' + (S.warm[i] ? " checked" : "") + '><span>' + esc(w) + '</span></label>').join("");
+}
+
+/* ---------- Exercices ---------- */
+function renderExos(){
+  $("#exos").innerHTML = EX.map(e => '<li class="box" id="x-' + e.id + '">'
+    + '<div class="hd"><h3>' + esc(e.nom) + '</h3>' + (e.metier ? '<span class="tag">Métier</span>' : '') + '</div>'
+    + '<p class="rx" id="rx-' + e.id + '"></p>'
+    + '<div class="sets" id="s-' + e.id + '" role="group" aria-label="Séries de ' + esc(e.nom) + '"></div>'
+    + '<div class="two"><label class="f" for="c-' + e.id + '">Charge (kg)<input class="t" id="c-' + e.id + '" inputmode="decimal" autocomplete="off"></label>'
+    + '<label class="f" for="r-' + e.id + '">Reps ou temps<input class="t" id="r-' + e.id + '" autocomplete="off"></label></div>'
+    + '<p class="last" id="l-' + e.id + '" hidden></p>'
+    + '<details><summary>Consignes</summary><div class="cues"><p class="mut">' + esc(e.mat) + '</p><p>' + esc(e.cue) + '</p>'
+    + (e.si ? '<p class="si"><b>Sacro-iliaque.</b> ' + esc(e.si) + '</p>' : '')
+    + '<p class="why"><b>Pour ton métier.</b> ' + esc(e.why) + '</p></div></details></li>').join("");
+  EX.forEach(e => {
+    $("#c-" + e.id).value = S.charge[e.id] || "";
+    $("#r-" + e.id).value = S.reps[e.id] || "";
+    renderSets(e);
+  });
+}
+function renderSets(e){
+  const p = parts(e), t = ticks(e);
+  $("#rx-" + e.id).textContent = p.n + "×" + (S.light ? p.rest.replace(/\s*·\s*RIR [\d-]+/, "") + " · RIR 4" : p.rest);
+  $("#s-" + e.id).innerHTML = t.map((on, i) => '<button type="button" class="set" data-x="' + e.id + '" data-i="' + i + '" aria-pressed="' + on + '" aria-label="Série ' + (i + 1) + (on ? ', faite' : '') + '">' + (on ? CHECK : (i + 1)) + '</button>').join("");
+  $("#x-" + e.id).classList.toggle("done", t.every(Boolean));
+}
+function renderLast(){
+  EX.forEach(e => {
+    const l = lastBy[e.id], el = $("#l-" + e.id);
+    $("#c-" + e.id).placeholder = l && l.charge ? l.charge : "";
+    $("#r-" + e.id).placeholder = l && l.reps ? l.reps : parts(e).n > 1 ? "ex. " + Array(parts(e).n).fill("10").join("/") : "";
+    if (l){ el.textContent = "Dernière fois, le " + fmtShort(parseIso(l.date)) + " : " + [kg(l.charge), l.reps].filter(Boolean).join(" × "); el.hidden = false; }
+    else el.hidden = true;
+  });
+}
+
+/* ---------- Fin de séance ---------- */
+function renderScales(){
+  $("#sacro").innerHTML = Array.from({length:11}, (_, i) => '<button type="button" data-k="sacro" data-v="' + i + '" class="' + (i >= 5 ? "b" : i >= 3 ? "w" : "") + '" aria-pressed="' + (S.sacro === i) + '">' + i + '</button>').join("");
+  const EN = ["vidée", "fatiguée", "normale", "en forme", "au top"];
+  $("#energie").innerHTML = EN.map((l, i) => '<button type="button" data-k="energie" data-v="' + (i + 1) + '" aria-pressed="' + (S.energie === i + 1) + '">' + (i + 1) + ' · ' + l + '</button>').join("");
+}
+
+/* ---------- Minuteur ---------- */
+let tEnd = 0, tTot = 0, tInt = null, actx = null;
+function audioInit(){
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === "suspended") actx.resume();
+    const o = actx.createOscillator(), g = actx.createGain();
+    g.gain.value = 0; o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + .02);
+  } catch(e){ actx = null; }
+}
+function beep(){
+  if (!actx) return;
+  try {
+    [0, .28, .56].forEach(t => {
+      const o = actx.createOscillator(), g = actx.createGain(), t0 = actx.currentTime + t;
+      o.frequency.value = 880; o.connect(g); g.connect(actx.destination);
+      g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(.35, t0 + .02); g.gain.exponentialRampToValueAtTime(.0001, t0 + .2);
+      o.start(t0); o.stop(t0 + .22);
+    });
+  } catch(e){}
+}
+function tick(){
+  const left = Math.max(0, tEnd - Date.now());
+  $("#tt").textContent = mmss(Math.ceil(left / 1000));
+  $("#tfill").style.width = (tTot ? (1 - left / (tTot * 1000)) * 100 : 100) + "%";
+  if (left <= 0 && tInt){
+    clearInterval(tInt); tInt = null;
+    $("#timer").classList.add("end"); $("#tl").textContent = "C'est reparti";
+    beep();
+    try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch(e){}
+    setTimeout(() => { if (!tInt) $("#timer").hidden = true; }, 6000);
+  }
+}
+function startRest(sec){
+  tTot = sec; tEnd = Date.now() + sec * 1000;
+  $("#timer").hidden = false; $("#timer").classList.remove("end"); $("#tl").textContent = "Repos";
+  clearInterval(tInt); tInt = setInterval(tick, 250); tick();
+}
+$("#tplus").addEventListener("click", () => {
+  audioInit();
+  if (!tInt){ startRest(15); return; }
+  tEnd += 15000; tTot += 15; tick();
+});
+$("#tskip").addEventListener("click", () => { clearInterval(tInt); tInt = null; $("#timer").hidden = true; });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && tInt) tick(); });
+
+/* ---------- Événements ---------- */
+$("#blocs").addEventListener("click", ev => {
+  const b = ev.target.closest("[data-b]"); if (!b) return;
+  S.bloc = Number(b.dataset.b); persist(); renderHead(); EX.forEach(renderSets); renderLast(); renderProgress();
+});
+$("#light").addEventListener("change", ev => {
+  S.light = ev.target.checked; persist(); renderHead(); EX.forEach(renderSets); renderLast(); renderProgress();
+});
+$("#warm").addEventListener("change", ev => {
+  const i = Number(ev.target.id.slice(1)); S.warm[i] = ev.target.checked; persist();
+});
+$("#exos").addEventListener("click", ev => {
+  const b = ev.target.closest(".set"); if (!b) return;
+  audioInit();
+  const e = EX.find(x => x.id === b.dataset.x), i = Number(b.dataset.i), t = ticks(e);
+  t[i] = !t[i]; S.ticks[e.id] = t; S.saved = false; persist();
+  renderSets(e);
+  const all = renderProgress();
+  const btn = $("#s-" + e.id).children[i]; if (btn) btn.focus();
+  if (!t[i]) return;
+  const smooth = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+  if (all){ $("#timer").hidden = true; clearInterval(tInt); tInt = null; $("#end").scrollIntoView({behavior:smooth, block:"start"}); return; }
+  startRest(e.rest[S.bloc]);
+  if (t.every(Boolean)){
+    const nx = EX.slice(EX.indexOf(e) + 1).find(x => !ticks(x).every(Boolean));
+    if (nx) $("#x-" + nx.id).scrollIntoView({behavior:smooth, block:"start"});
+  }
+});
+$("#exos").addEventListener("input", ev => {
+  const id = ev.target.id; if (!id) return;
+  if (id.startsWith("c-")) S.charge[id.slice(2)] = ev.target.value;
+  else if (id.startsWith("r-")) S.reps[id.slice(2)] = ev.target.value;
+  else return;
+  S.saved = false; persist();
+});
+document.addEventListener("click", ev => {
+  const b = ev.target.closest("[data-k]"); if (!b) return;
+  const k = b.dataset.k, v = Number(b.dataset.v);
+  S[k] = S[k] === v ? null : v; persist(); renderScales();
+  const nb = document.querySelector('[data-k="' + k + '"][data-v="' + v + '"]'); if (nb) nb.focus();
+});
+$("#note").addEventListener("input", ev => { S.note = ev.target.value; persist(); });
+$("#reset").addEventListener("click", () => {
+  if (!resetArmed){ resetArmed = true; $("#reset").textContent = "Confirmer : tout décocher et vider les charges"; $("#reset").classList.add("dz"); return; }
+  resetArmed = false; $("#reset").textContent = "Recommencer à zéro"; $("#reset").classList.remove("dz");
+  S = fresh(); persist(); render(); $("#msg").textContent = "Nouvelle séance prête."; window.scrollTo(0, 0);
+});
+$("#save").addEventListener("click", async () => {
+  const msg = t => { $("#msg").textContent = t; };
+  if (!db){ msg("L'enregistrement marche dans l'appli ouverte sur claude.ai, connectée. Ta séance reste gardée sur ce téléphone."); return; }
+  const exos = EX.map(e => { const t = ticks(e); return {id:e.id, nom:e.nom, charge:(S.charge[e.id] || "").trim(), reps:(S.reps[e.id] || "").trim(), faites:t.filter(Boolean).length, prevues:t.length}; }).filter(x => x.charge || x.reps || x.faites);
+  if (!exos.length){ msg("Coche au moins une série avant d'enregistrer."); return; }
+  const body = {date:S.date, bloc:BLOCS[S.bloc], allegee:!!S.light, exos, echauffement:S.warm.filter(Boolean).length, sacro:S.sacro, energie:S.energie, note:S.note.trim().slice(0, 2000), enregistre:new Date().toISOString()};
+  const btn = $("#save"); btn.disabled = true; msg("Enregistrement…");
+  try {
+    await db.doc("seances/" + S.date).set(body);
+    S.saved = true; persist();
+    msg("Séance du " + fmtLong(parseIso(S.date)) + " enregistrée.");
+  } catch(e){ msg("L'enregistrement n'a pas abouti. Réessaie dans un instant : ta séance reste gardée sur ce téléphone."); }
+  finally { btn.disabled = false; }
+});
+
+/* ---------- Historique ---------- */
+function painCls(n){ return n >= 5 ? "b" : n >= 3 ? "w" : "ok"; }
+function renderHist(){
+  const el = $("#hist");
+  $("#first").hidden = hist.length > 0;
+  if (!hist.length){ el.innerHTML = '<p class="mut">Aucune séance enregistrée pour l\'instant. Ta première apparaîtra ici, avec ses charges.</p>'; return; }
+  el.innerHTML = hist.map(h => '<div class="h"><h3>' + esc(cap(fmtLong(parseIso(h.date)))) + '</h3><div class="chips"><span class="chip">' + esc(h.bloc || "") + (h.allegee ? " · allégée" : "") + '</span>'
+    + (h.sacro != null ? '<span class="chip ' + painCls(Number(h.sacro)) + '">Sacro-iliaque ' + esc(h.sacro) + '/10</span>' : '')
+    + (h.energie != null ? '<span class="chip">Énergie ' + esc(h.energie) + '/5</span>' : '') + '</div>'
+    + '<ul>' + (h.exos || []).map(x => '<li>' + esc(x.nom) + ' : ' + esc([kg(x.charge), x.reps].filter(Boolean).join(" × ") || (x.faites + " / " + x.prevues + " séries")) + '</li>').join("") + '</ul>'
+    + (h.note ? '<p class="mut">' + esc(h.note) + '</p>' : '') + '</div>').join("");
+}
+function computeLast(){
+  lastBy = {};
+  hist.forEach(h => {
+    if (h.date === S.date) return;
+    (h.exos || []).forEach(x => { if (!lastBy[x.id] && (x.charge || x.reps)) lastBy[x.id] = {charge:x.charge || "", reps:x.reps || "", date:h.date}; });
+  });
+}
+async function initDb(){
+  try { db = window.claude && window.claude.use ? await window.claude.use("db") : null; } catch(e){ db = null; }
+  if (!db){ $("#hist").innerHTML = '<p class="mut">L\'historique s\'affiche dans l\'appli ouverte sur claude.ai, connectée.</p>'; return; }
+  const timer = setTimeout(() => { if (!histLoaded) $("#hist").innerHTML = '<p class="mut">L\'historique ne répond pas encore. Il s\'affichera dès que la connexion revient.</p>'; }, 10000);
+  db.collection("seances").orderBy("date", "desc").limit(60).onSnapshot(snap => {
+    histLoaded = true; clearTimeout(timer);
+    hist = snap.docs.map(d => d.data());
+    computeLast(); renderLast(); renderHist();
+  }, () => { clearTimeout(timer); $("#hist").innerHTML = '<p class="mut">L\'historique n\'est pas accessible depuis cette vue.</p>'; });
+}
+
+/* ---------- Démarrage ---------- */
+function render(){ renderHead(); renderWarm(); renderExos(); renderLast(); renderScales(); $("#note").value = S.note || ""; renderProgress(); }
+function start(data){
+  let s = data && data.state;
+  if (!s){ try { s = JSON.parse(localStorage.getItem(KEY) || "null"); } catch(e){ s = null; } }
+  if (s && (s.date === TODAY || (!s.saved && busy(s)))) S = Object.assign(fresh(), s);
+  render();
+  initDb();
+}
+try { window.claude && window.claude.hot && window.claude.hot.snapshot && window.claude.hot.snapshot(() => ({state:S})); } catch(e){}
+const hot = window.claude && window.claude.hot;
+if (hot && hot.ready) hot.ready(start); else start(hot && hot.data ? hot.data : {});
+}
+</script>
+</body>
+</html>
